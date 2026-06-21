@@ -1,59 +1,137 @@
 const startTimer = document.getElementById("startTimer");
 const stopTimer = document.getElementById("stopTimer");
-const restartTimer=document.getElementById("restartTimer");
+const restartTimer = document.getElementById("restartTimer");
 const timeDisplay = document.getElementById("time");
 
-let seconds = 0;
-let timerId = null;
-function updateDisplay(seconds){
-        let hours = Math.floor(seconds / 3600);
-        let minutes = Math.floor((seconds % 3600) / 60);
-        let remainingSeconds = seconds % 60;
-        
+let intervalId = null;
 
-        timeDisplay.textContent =
-            String(hours).padStart(2, "0") + ":" +
-            String(minutes).padStart(2, "0") + ":" +
-            String(remainingSeconds).padStart(2, "0");
+function updateDisplay(totalSeconds) {
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    timeDisplay.textContent =
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
 }
 
-startTimer.addEventListener("click", function () {
+function startUpdatingDisplay() {
 
-    if (timerId !== null) {
+    if (intervalId !== null) {
         return;
     }
 
-    timerId = setInterval(function () {
+    intervalId = setInterval(() => {
 
-        seconds++;
-        chrome.storage.local.set({savedSeconds:seconds});
+        chrome.storage.local.get(
+            ["elapsedSeconds", "startTime", "isRunning"],
+            (result) => {
 
-        updateDisplay(seconds);
+                if (!result.isRunning) {
+                    return;
+                }
+
+                const totalSeconds =
+                    (result.elapsedSeconds || 0) +
+                    Math.floor(
+                        (Date.now() - result.startTime) / 1000
+                    );
+
+                updateDisplay(totalSeconds);
+            }
+        );
 
     }, 1000);
-    
+}
 
+startTimer.addEventListener("click", () => {
+
+    chrome.storage.local.get(
+        ["elapsedSeconds", "isRunning"],
+        (result) => {
+
+            if (result.isRunning) {
+                return;
+            }
+
+            chrome.storage.local.set({
+                elapsedSeconds: result.elapsedSeconds || 0,
+                startTime: Date.now(),
+                isRunning: true
+            });
+
+            startUpdatingDisplay();
+        }
+    );
 
 });
 
-stopTimer.addEventListener("click", function () {
+stopTimer.addEventListener("click", () => {
 
-    clearInterval(timerId);
-    timerId = null;
+    chrome.storage.local.get(
+        ["elapsedSeconds", "startTime", "isRunning"],
+        (result) => {
+
+            if (!result.isRunning) {
+                return;
+            }
+
+            const sessionSeconds = Math.floor(
+                (Date.now() - result.startTime) / 1000
+            );
+
+            chrome.storage.local.set({
+                elapsedSeconds:
+                    (result.elapsedSeconds || 0) +
+                    sessionSeconds,
+                isRunning: false
+            });
+
+            clearInterval(intervalId);
+            intervalId = null;
+        }
+    );
 
 });
 
-restartTimer.addEventListener("click",function (){
-    clearInterval(timerId);
-    timerId=null;
-    seconds=0;
-    updateDisplay(seconds);
-    chrome.storage.local.set({savedSeconds:0});
-})
+restartTimer.addEventListener("click", () => {
 
-chrome.storage.local.get(["savedSeconds"],function (result){
-    if(result.savedSeconds!==undefined){
-        seconds=result.savedSeconds;
-       updateDisplay(seconds);
+    clearInterval(intervalId);
+    intervalId = null;
+
+    chrome.storage.local.set({
+        elapsedSeconds: 0,
+        startTime: null,
+        isRunning: false
+    });
+
+    updateDisplay(0);
+});
+
+chrome.storage.local.get(
+    ["elapsedSeconds", "startTime", "isRunning"],
+    (result) => {
+
+        const elapsed = result.elapsedSeconds || 0;
+
+        if (result.isRunning) {
+
+            const totalSeconds =
+                elapsed +
+                Math.floor(
+                    (Date.now() - result.startTime) / 1000
+                );
+
+            updateDisplay(totalSeconds);
+
+            startUpdatingDisplay();
+
+        } else {
+
+            updateDisplay(elapsed);
+
+        }
     }
-})
+);
