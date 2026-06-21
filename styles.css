@@ -1,0 +1,82 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+    color: #e2e8f0;
+    width: 360px;           /* Fixed good width */
+    min-height: 380px;
+    padding: 25px 20px;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Header */
+h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #60a5fa;
+    margin-bottom: 18px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Timer */
+#time {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 3.4rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.7);
+    border: 2px solid #334155;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 20px auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    display: inline-block;
+    min-width: 260px;
+}
+
+#time:hover {
+    border-color: #60a5fa;
+}
+
+/* Buttons */
+.buttons {
+    display: flex;
+    flex-direction: column;   /* Stack buttons vertically for narrow popup */
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+button {
+    padding: 14px 40px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+    width: 100%;               /* Full width of popup */
+    max-width: 280px;
+}
+
+/* Button Colors */
+#startTimer  { background: linear-gradient(135deg, #22c55e, #4ade80); color: #0f172a; }
+#stopTimer   { background: linear-gradient(135deg, #ef4444, #f87171); color: white; }
+#restartTimer{ background: linear-gradient(135deg, #3b82f6, #60a5fa); color: white; }
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+}
